@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Potion Mixer - Változók gyakorlása</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            text-align: center;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .game-area {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+        }
+        .ingredient {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .ingredient:hover {
+            transform: scale(1.05);
+        }
+        .potion-mixer {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        button {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #ff5252;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            text-align: center;
+        }
+        .score {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="score">
+        <h3>Pontszám: <span id="score">0</span></h3>
+    </div>
+    
+    <div class="container">
+        <h1>🧙‍♂️ Magic Potion Mixer 🧪</h1>
+        <p style="text-align: center; font-size: 18px;">Üdvözöl a Varázsfőzet Keverő játékban! Tanulj meg változókat használni!</p>
+        
+        <div class="game-area">
+            <div class="ingredient" onclick="addIngredient('manna', 10)">
+                <h3>🍯 Manna</h3>
+                <p>Érték: 10</p>
+            </div>
+            <div class="ingredient" onclick="addIngredient('kristály', 25)">
+                <h3>💎 Kristály</h3>
+                <p>Érték: 25</p>
+            </div>
+            <div class="ingredient" onclick="addIngredient('gyökér', 5)">
+                <h3>🌿 Gyökér</h3>
+                <p>Érték: 5</p>
+            </div>
+        </div>
+        
+        <div class="potion-mixer">
+            <h2>Varázsfőzet Készítő</h2>
+            <p>Jelenlegi hozzávalók értéke: <span id="totalValue">0</span></p>
+            <button onclick="mixPotion()">Főzet Keverése</button>
+            <button onclick="resetMixer()">Újrakezdés</button>
+        </div>
+        
+        <div class="result" id="result" style="display: none;">
+            <h3 id="potionName"></h3>
+            <p id="potionDescription"></p>
+        </div>
+    </div>
+    
+    <script>
+        // Változók a játék állapotának követésére
+        let totalValue = 0;
+        let score = 0;
+        let ingredientCount = 0;
+        
+        // Funkció hozzávaló hozzáadására
+        function addIngredient(name, value) {
+            totalValue += value;
+            ingredientCount++;
+            
+            // Frissítjük a kijelzőt
+            document.getElementById('totalValue').textContent = totalValue;
+            
+            // Vizuális visszajelzés
+            alert(`Hozzáadtad: ${name} (érték: ${value}). Összérték: ${totalValue}`);
+        }
+        
+        // Funkció a főzet keverésére
+        function mixPotion() {
+            const resultDiv = document.getElementById('result');
+            const potionName = document.getElementById('potionName');
+            const potionDescription = document.getElementById('potionDescription');
+            
+            if (totalValue === 0) {
+                alert('Adj hozzá legalább egy hozzávalót!');
+                return;
+            }
+            
+            let potion = '';
+            let description = '';
+            let points = 0;
+            
+            // Különböző főzetek az érték alapján
+            if (totalValue <= 15) {
+                potion = '🟢 Gyógyító Főzet';
+                description = 'Egyszerű gyógyító ital. Helyreállít 20 életerőt.';
+                points = 10;
+            } else if (totalValue <= 40) {
+                potion = '🔵 Mana Főzet';
+                description = 'Erős mana regeneráló ital. Visszaad 50 mana pontot.';
+                points = 25;
+            } else if (totalValue <= 60) {
+                potion = '🟡 Erő Főzet';
+                description = 'Hatalmas erőt ad. Megduplázza a támadó erőt 1 percre.';
+                points = 40;
+            } else {
+                potion = '🟣 Legendás Főzet';
+                description = 'Rendkívül ritka és erős főzet! Végtelen lehetőségeket nyit meg.';
+                points = 100;
+            }
+            
+            // Eredmény megjelenítése
+            potionName.textContent = potion;
+            potionDescription.textContent = description;
+            resultDiv.style.display = 'block';
+            
+            // Pontszám frissítése
+            score += points;
+            document.getElementById('score').textContent = score;
+            
+            // Statisztika kijelzése
+            alert(`Elkészült a főzeted! Használt hozzávalók: ${ingredientCount}, Összérték: ${totalValue}, Szerzett pontok: ${points}`);
+        }
+        
+        // Funkció az újrakezdéshez
+        function resetMixer() {
+            totalValue = 0;
+            ingredientCount = 0;
+            
+            document.getElementById('totalValue').textContent = totalValue;
+            document.getElementById('result').style.display = 'none';
+            
+            alert('A keverő kiürítve! Kezdheted újra.');
+        }
+        
+        // Játék indító üzenet
+        window.onload = function() {
+            alert('Üdvözöl a Magic Potion Mixer játékban! \n\nCélod: \n- Kattints a hozzávalókra a hozzáadásukhoz\n- Figyeld a változók értékeit\n- Kever főzeteket és gyűjts pontokat!\n\nTanulj meg változókat használni programozásban!');
+        }
+    </script>
+</body>
+</html>
